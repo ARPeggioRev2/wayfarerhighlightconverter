@@ -360,7 +360,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; flex-shrink: 0; }
 .modal-desc { font-size: 12px; color: var(--ink-3); line-height: 1.7; margin-bottom: 16px; flex-shrink: 0; }
 .modal-textarea {
-  width: 100%; height: 28vh; min-height: 100px; flex-shrink: 0;
+  width: 100%; height: 36vh; min-height: 294px; flex-shrink: 0;
   padding: 14px; background: var(--surface-2); color: var(--ink);
   border: 1px solid var(--rule); border-radius: 14px;
   font-family: var(--font); font-size: 16px; line-height: 1.65;
@@ -368,6 +368,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   transition: border-color 0.12s;
 }
 .modal-textarea:focus { border-color: var(--orange); }
+.modal-textarea::placeholder { font-size: 12px; line-height: 1.5; color: var(--ink-3); opacity: 0.9; }
 .modal-actions { display: flex; gap: 8px; margin-top: 16px; flex-shrink: 0; }
 .modal-actions .btn { flex: 1; height: 44px; font-size: 13px; border-radius: 12px; }
 .kw-box {
@@ -960,13 +961,27 @@ function extractMailData() {
   set('edits',        extract('承認された編集'));
   set('reviewed',     extract('審査件数'));
 
-  const aLine = lines.find(l => l.includes('意見が一致しました'));
-  if (aLine) {
-    const am = aLine.match(/審査\s*(\d+)\s*件/);
-    if (am) { data.agreed_num = parseInt(am[1]); found.add('agreed_num'); }
-  } else {
-    set('agreed_num', extract('アグリーメント数') ?? extract('審査一致数'));
-  }
+  // アグリーメント：文末が切れていても拾えるよう、手がかりを順に試す
+  //  1) 「審査29件で…」の書き出し（「意見が一致しました」までは不要）
+  //  2) 数字の次の行が、ちょうど「審査」（「審査件数」は完全一致で区別）
+  //  3) 「29 審査」と1行に並んでいる場合
+  //  4) 従来の呼び名
+  const toNum = v => parseInt(String(v).replace(/,/g, ''), 10);
+  const agreedNum = (() => {
+    for (const l of lines) {
+      const m = l.match(/審査\s*(\d[\d,]*)\s*件で/);
+      if (m) return toNum(m[1]);
+    }
+    for (let i = 1; i < lines.length; i++) {
+      if (lines[i] === '審査' && /^[\d,]+$/.test(lines[i - 1])) return toNum(lines[i - 1]);
+    }
+    for (const l of lines) {
+      const m = l.match(/^([\d,]+)\s*審査$/);
+      if (m) return toNum(m[1]);
+    }
+    return extract('アグリーメント数') ?? extract('審査一致数');
+  })();
+  set('agreed_num', agreedNum ?? null);
 
   lastFoundIds = found;
   persist();
@@ -1071,8 +1086,9 @@ function openImportModal() {
   const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const ly = lm.getFullYear(), lmo = lm.getMonth() + 1;
   const lastDay = new Date(ly, lmo, 0).getDate();
+  const mm = String(lmo).padStart(2, '0');
   document.getElementById('mailInput').placeholder =
-    `例：\n${ly}年${lmo}月1日〜${ly}年${lmo}月${lastDay}日\nWayfarer投稿ハイライト\n389389\n訪問数\n389389件訪問しました\n...`;
+    `例：\n${ly}-${mm}-01 — ${ly}-${mm}-${lastDay}\nWayfarer投稿ハイライト\nExplorerさん\n\nあなたの協力により実現した探索\n123456\n訪問数\nあなたが申請したWayspotは123456回の訪問がありました。\n…\n30\n審査\n審査30件でコミュニティと意見が一致しました`;
   document.getElementById('importOverlay').classList.add('show');
   setTimeout(() => document.getElementById('mailInput').focus(), 60);
 }
