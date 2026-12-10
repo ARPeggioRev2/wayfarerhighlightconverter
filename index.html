@@ -233,7 +233,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 /* ===== 項目リスト（メールと同じ順の1枚リスト） ===== */
 .col-header {
   display: none; grid-template-columns: var(--cols); gap: 6px;
-  padding: 8px var(--row-pad) 6px calc(var(--row-pad) + 4px);
+  padding: 8px var(--row-pad) 6px calc(var(--row-pad) + 14px);
   border-bottom: 1px solid var(--rule);
 }
 .col-header.show { display: grid; }
@@ -243,20 +243,18 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .metric-row {
   position: relative;
   display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px;
-  padding: 0 var(--row-pad) 0 calc(var(--row-pad) + 4px);
+  padding: 0 var(--row-pad);
   min-height: 46px;
   border-top: 1px solid var(--rule);
 }
 .metric-row:first-child { border-top: none; }
-.metric-row::before {
-  content: ''; position: absolute; left: 0; top: 11px; bottom: 11px; width: 3px;
-  border-radius: 0 3px 3px 0; background: var(--c);
-}
 .metric-row[data-cat="exploration"] { --c: var(--c-exploration); --t: var(--t-exploration); }
 .metric-row[data-cat="wayspot"]     { --c: var(--c-wayspot);     --t: var(--t-wayspot); }
 .metric-row[data-cat="edit"]        { --c: var(--c-edit);        --t: var(--t-edit); }
 .metric-row.comparing { grid-template-columns: var(--cols); }
-.metric-label { font-size: 14px; font-weight: 500; color: var(--ink-2); line-height: 1.35; padding: 6px 0; }
+.metric-label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--ink-2); line-height: 1.35; padding: 6px 0; }
+.metric-dot { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.metric-row.is-zero .metric-dot { background: var(--rule); }
 .metric-row.comparing .metric-label { font-size: 13px; }
 
 .metric-input-wrap { display: flex; justify-content: flex-end; align-items: center; margin-right: -8px; }
@@ -322,7 +320,8 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .sheet.is-exporting .col-header { padding-top: 12px; }
 .sheet.is-exporting #metricList { flex: 1; display: flex; flex-direction: column; }
 .sheet.is-exporting .metric-row { flex: 1; min-height: 56px; }
-.sheet.is-exporting .metric-row::before { top: 14px; bottom: 14px; }
+.sheet.is-exporting .metric-dot { width: 8px; height: 8px; }
+.sheet.is-exporting .col-header { padding-left: calc(var(--row-pad) + 16px); }
 .sheet.is-exporting .metric-label { font-size: 16px; }
 .sheet.is-exporting .metric-input { display: none !important; }
 .sheet.is-exporting .export-val-text { display: block; }
@@ -379,13 +378,18 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .kw-text { flex: 1; font-size: 11px; color: var(--ink-2); word-break: break-all; line-height: 1.5; }
 .kw-copy { flex-shrink: 0; background: none; border: none; cursor: pointer; padding: 2px 0; white-space: nowrap; font-size: 11px; font-weight: 700; color: var(--orange); }
 
+.modal-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-shrink: 0; }
+.modal-head .modal-title { margin-bottom: 0; }
+.link-btn { flex-shrink: 0; background: none; border: none; cursor: pointer; padding: 2px 0; font-size: 12px; font-weight: 700; color: var(--orange); white-space: nowrap; }
+
+#confirmOverlay, #csvImportConfirm { align-items: center; padding: 20px; }
 .confirm-box {
   background: var(--surface); color: var(--ink); border-radius: 20px;
   padding: 24px 20px; max-width: 310px; width: 100%; text-align: center;
   animation: slide-up 0.18s ease;
 }
 .confirm-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
-.confirm-body { font-size: 12px; color: var(--ink-3); line-height: 1.7; margin-bottom: 20px; }
+.confirm-body { font-size: 12px; color: var(--ink-3); line-height: 1.7; margin-bottom: 20px; white-space: pre-line; }
 .confirm-actions { display: flex; gap: 8px; }
 .confirm-actions .btn { flex: 1; height: 42px; font-size: 12px; border-radius: 12px; }
 
@@ -502,8 +506,12 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 <div class="overlay" id="importOverlay" onclick="overlayClick(event,'importOverlay')">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-title">メール本文を読み込む</div>
-    <div class="modal-desc">Wayfarerのハイライトメール（活動ハイライト／投稿ハイライト）を全文コピーし、そのまま貼り付けてください。</div>
+    <div class="modal-head">
+      <div class="modal-title">メール・CSVを読み込む</div>
+      <button type="button" class="link-btn" onclick="document.getElementById('csvFileInput').click()">CSVファイルを選ぶ</button>
+      <input type="file" id="csvFileInput" accept=".csv,text/csv,text/plain" style="display:none" onchange="onCSVFile(this)">
+    </div>
+    <div class="modal-desc">Wayfarerのハイライトメール、または出力したCSVを、全文コピーして貼り付けてください。</div>
     <div class="kw-box">
       <span class="kw-text" id="kwText"></span>
       <button class="kw-copy" id="kwCopyBtn" onclick="copyKeyword()">コピー</button>
@@ -556,11 +564,23 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   </div>
 </div>
 
+<!-- CSV取り込みの確認（既存の月を上書きするとき） -->
+<div class="overlay" id="csvImportConfirm">
+  <div class="confirm-box">
+    <div class="confirm-title">CSVを取り込みますか？</div>
+    <div class="confirm-body" id="csvImportBody"></div>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" onclick="cancelCSVImport()">キャンセル</button>
+      <button class="btn btn-fill" onclick="confirmCSVImport()">上書きして取り込む</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"><span class="toast-mark">▸</span><span id="toastText"></span></div>
 
 <script>
 const STORAGE_KEY = 'wayfarer_converter_v4';
-const VERSION = 'β 0.3 デザイン試作';
+const VERSION = 'β 0.3';
 const MAIL_SEARCH_QUERY = 'from:(@email.nianticlabs.com OR @wayfarer.scopely.com) "世界を形作っていただき、ありがとうございます！"';
 
 let db = {};
@@ -717,7 +737,12 @@ function buildRow(metric, data, cmp) {
 
   const label = document.createElement('div');
   label.className = 'metric-label';
-  label.textContent = metric.label;
+  const dot = document.createElement('span');
+  dot.className = 'metric-dot';
+  const labelText = document.createElement('span');
+  labelText.textContent = metric.label;
+  label.appendChild(dot);
+  label.appendChild(labelText);
   row.appendChild(label);
 
   if (cmp) {
@@ -922,10 +947,130 @@ async function exportAsJPG() {
   }
 }
 
+// ===== CSV IMPORT =====
+const CSV_COLUMNS = {
+  '訪問数': 'visits', 'プレイヤー人数': 'players', '承認された候補': 'approved',
+  'New Wayspots': 'new_wayspots', '追加された新エリア': 'new_areas', '承認された編集': 'edits',
+  '審査件数': 'reviewed', 'アグリーメント数': 'agreed_num', 'アグリーメント': 'agreed_num',
+};
+let pendingCSV = null;
+
+// 先頭行が「年月」で始まれば、出力したCSV（またはその貼り付け）とみなす
+function looksLikeCSV(text) {
+  const first = String(text).replace(/^\uFEFF/, '').split(/\r?\n/).find(l => l.trim());
+  return !!first && /^["']?年月["']?\s*[,;\t]/.test(first.trim());
+}
+
+function splitCSVLine(line, delim) {
+  const out = [];
+  let cur = '', quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quoted) {
+      if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else quoted = false; }
+      else cur += c;
+    } else if (c === '"') quoted = true;
+    else if (c === delim) { out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out.map(v => v.trim());
+}
+
+// 「2026-10」のほか、表計算ソフトで変換されがちな「2026/10/1」「2026年10月」も受け付ける
+function parseMonthKey(v) {
+  const m = String(v).trim().match(/^(\d{4})\s*[-\/.年]\s*(\d{1,2})\s*(?:月|[-\/.]\s*\d{1,2}\s*日?)?$/);
+  if (!m) return null;
+  const mo = parseInt(m[2], 10);
+  return mo >= 1 && mo <= 12 ? `${m[1]}-${String(mo).padStart(2, '0')}` : null;
+}
+
+function parseWayfarerCSV(text) {
+  const lines = String(text).replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) return { error: 'データの行がありません' };
+  const head = lines[0];
+  const delim = [',', '\t', ';'].map(d => [d, head.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const cols = splitCSVLine(head, delim);
+  const iKey = cols.indexOf('年月');
+  const map = [];
+  cols.forEach((c, i) => { if (CSV_COLUMNS[c]) map.push([i, CSV_COLUMNS[c]]); });
+  if (iKey < 0 || !map.length) return { error: '「年月」と項目の列が見つかりません' };
+
+  const rows = {};
+  let skipped = 0;
+  for (let r = 1; r < lines.length; r++) {
+    const cells = splitCSVLine(lines[r], delim);
+    const key = parseMonthKey(cells[iKey] || '');
+    if (!key) { skipped++; continue; }
+    const rec = rows[key] || {};
+    let any = false;
+    map.forEach(([i, id]) => {
+      const raw = (cells[i] || '').replace(/[,\s]/g, '');
+      if (/^\d+$/.test(raw)) { rec[id] = parseInt(raw, 10); any = true; }
+    });
+    if (any) rows[key] = rec; else skipped++;
+  }
+  if (!Object.keys(rows).length) return { error: '取り込める月がありませんでした' };
+  return { rows, skipped };
+}
+
+function importCSVText(text) {
+  const res = parseWayfarerCSV(text);
+  if (res.error) { showToast('CSVを読み込めません：' + res.error); return; }
+  const keys = Object.keys(res.rows).sort();
+  const overlap = keys.filter(k => db[k]);
+  pendingCSV = { rows: res.rows, total: keys.length, over: overlap.length, skipped: res.skipped };
+  if (!overlap.length) { commitCSVImport(); return; }
+  const name = k => `${ky(k)}/${parseInt(km(k))}月`;
+  const list = overlap.slice(0, 6).map(name).join('、') + (overlap.length > 6 ? ` ほか${overlap.length - 6}か月` : '');
+  document.getElementById('csvImportBody').textContent =
+    `CSVの${keys.length}か月分のうち、${overlap.length}か月は今あるデータをCSVの値で上書きします。\n上書きされる月：${list}`;
+  document.getElementById('csvImportConfirm').classList.add('show');
+}
+
+function commitCSVImport() {
+  if (!pendingCSV) return;
+  const { rows, total, over, skipped } = pendingCSV;
+  Object.entries(rows).forEach(([k, v]) => { db[k] = Object.assign(db[k] || emptyStats(), v); });
+  pendingCSV = null;
+  persist();
+  const keys = sortedKeys();
+  if (!currentKey || !db[currentKey]) currentKey = keys[keys.length - 1];
+  lastFoundIds = new Set();
+  document.getElementById('mailInput').value = '';
+  document.getElementById('csvImportConfirm').classList.remove('show');
+  closeImportModal();
+  render();
+  showToast(`CSVを取り込みました：${total}か月分` + (over ? `（${over}か月を上書き）` : '') + (skipped ? ` ／ ${skipped}行は読み飛ばし` : ''));
+}
+function confirmCSVImport() { commitCSVImport(); }
+function cancelCSVImport() {
+  pendingCSV = null;
+  document.getElementById('csvImportConfirm').classList.remove('show');
+}
+
+// ファイル選択（UTF-8を優先し、読めなければShift_JISとして読む）
+async function onCSVFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  try {
+    const buf = await file.arrayBuffer();
+    let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+    catch (e) { text = new TextDecoder('shift_jis').decode(buf); }
+    if (!looksLikeCSV(text)) { showToast('出力したCSVの形式ではありません'); return; }
+    importCSVText(text);
+  } catch (e) {
+    showToast('ファイルを読み込めませんでした');
+  }
+}
+
 // ===== EXTRACT =====
 function extractMailData() {
   const text = document.getElementById('mailInput').value.trim();
   if (!text) return;
+  if (looksLikeCSV(text)) { importCSVText(text); return; }
 
   const now = new Date();
   let targetKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
