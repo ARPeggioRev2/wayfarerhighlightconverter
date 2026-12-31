@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#111113">
 <title>Wayfarer データコンバーター</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
 
 /* ===== TOKENS ===== */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --orange: #eb6e15;
   --orange-press: #d4620f;
 
@@ -47,23 +47,6 @@
 @media (min-width: 480px) {
   :root { --row-pad: 16px; --cols: 1fr 84px 112px 64px; }
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121214;
-    --surface: #1c1c20;
-    --surface-2: #26262b;
-    --ink: #f3f3f4;
-    --ink-2: #b9b9bf;
-    --ink-3: #82828a;
-    --rule: #2f2f35;
-    --t-exploration: #00B0FF;
-    --t-wayspot: #FF4500;
-    --t-edit: #00D284;
-    --danger-bg: rgba(220, 38, 38, 0.18);
-    --danger-fg: #ff8a8a;
-  }
-}
-
 html { font-size: 16px; -webkit-text-size-adjust: 100%; overflow-x: hidden; }
 body {
   font-family: var(--font);
@@ -316,10 +299,10 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   overflow: visible;
   display: flex !important; flex-direction: column;
   border: none !important; border-radius: 0 !important;
-  background: #17171a !important; color: #f4f4f5;
-  --surface: #17171a; --surface-2: #212126;
-  --ink: #f4f4f5; --ink-2: #c1c1c7; --ink-3: #8a8a92; --rule: #2e2e34;
-  --t-exploration: #00B0FF; --t-wayspot: #FF4500; --t-edit: #00D284;
+  background: #ffffff !important; color: #1c1c1e;
+  --surface: #ffffff; --surface-2: #f3f2ee;
+  --ink: #1c1c1e; --ink-2: #5c5c61; --ink-3: #8a8a90; --rule: #e6e4df;
+  --t-exploration: #0093D9; --t-wayspot: #FF4500; --t-edit: #00A56A;
   --cols: 1fr 84px 112px 64px; --row-pad: 20px;
 }
 .sheet.is-exporting .hero { padding: 22px 24px 18px; flex-shrink: 0; }
@@ -347,19 +330,6 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .sheet.is-exporting .metric-input-wrap { margin-right: 0; }
 .sheet.is-exporting .compare-val { font-size: 14px; }
 .sheet.is-exporting .delta-badge { font-size: 12px; }
-
-@media (prefers-color-scheme: dark) {
-  :root { --contour: rgba(214, 255, 240, 0.5); --contour-rgb: rgb(214, 255, 240); }
-  .hero { background: linear-gradient(120deg, #1d4f49 0%, #2a4a40 55%, #4a4128 100%); color: #e8f6f1; }
-  .hero-month { text-shadow: 0 0 8px rgba(10,30,28,0.7), 0 0 2px rgba(10,30,28,0.6); }
-  .compare-label, .compare-select { color: #e8f6f1; }
-  .compare-label, .agr-label { opacity: 0.9; }
-  .compare-select-wrap { background: rgba(255, 255, 255, 0.14); }
-  .compare-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23e8f6f1' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); }
-  .agr-pill { background: rgba(255, 255, 255, 0.14); color: #e8f6f1; }
-  .btn-del { background: rgba(255, 255, 255, 0.12); color: #e8f6f1; }
-  .btn-del:hover { background: rgba(248, 113, 113, 0.22); color: #ffd5d5; }
-}
 
 .sheet.is-exporting .hero { background: linear-gradient(120deg, #6dcfc3 0%, #a8d9bc 52%, #e7d0a4 100%); color: #10302c; }
 .sheet.is-exporting .agr-pill { background: rgba(255, 255, 255, 0.62); color: #10302c; }
@@ -715,6 +685,17 @@ function contourCanvas(w, h, scale) {
 
 function init() {
   document.getElementById('versionBadge').textContent = VERSION;
+  // バージョン表記を0.8秒長押しで動作情報を表示
+  const badge = document.getElementById('versionBadge');
+  let pressT = null;
+  const startPress = () => { pressT = setTimeout(() => { pressT = null; showDiagnostics(); }, 800); };
+  const cancelPress = () => { clearTimeout(pressT); pressT = null; };
+  badge.addEventListener('touchstart', startPress, { passive: true });
+  badge.addEventListener('touchend', cancelPress);
+  badge.addEventListener('touchmove', cancelPress);
+  badge.addEventListener('mousedown', startPress);
+  badge.addEventListener('mouseup', cancelPress);
+  badge.addEventListener('mouseleave', cancelPress);
   document.getElementById('kwText').textContent = MAIL_SEARCH_QUERY;
   initContours();
   try { const s = localStorage.getItem(STORAGE_KEY); if (s) db = JSON.parse(s); } catch(e) {}
@@ -931,6 +912,7 @@ async function shareImage() {
 }
 
 // ===== JPG EXPORT =====
+let _diag = null;
 async function exportAsJPG() {
   const sheet = document.getElementById('sheet');
   if (!sheet || sheet.style.display === 'none') { showToast('出力するデータがありません'); return; }
@@ -944,6 +926,7 @@ async function exportAsJPG() {
     ? `vs ${sel.options[sel.selectedIndex].text}` : '';
 
   sheet.classList.add('is-exporting');
+  _diag = { stage: '開始' };
 
   try {
     // フォント読み込みを待ってからキャプチャ
@@ -973,9 +956,11 @@ async function exportAsJPG() {
       }
     });
 
+    _diag.stage = '画像を作成済み'; _diag.w = canvas.width; _diag.h = canvas.height;
     // canvas.toBlob() でfetch不要に（WKWebView対応）
     const imgBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
     const imgURI = canvas.toDataURL('image/jpeg', 0.92);
+    _diag.blobBytes = imgBlob ? imgBlob.size : 0; _diag.uriLen = imgURI.length; _diag.stage = 'データ変換済み';
     const fileName = `Wayfarer_${currentKey}${compareKey ? '_vs_' + compareKey : ''}.jpg`;
     const imgFile = new File([imgBlob], fileName, { type: 'image/jpeg' });
 
@@ -1004,9 +989,11 @@ async function exportAsJPG() {
     _lastImgBlob = imgBlob;
     _lastImgFileName = fileName;
     document.getElementById('imgOverlay').classList.add('show');
+    _diag.stage = 'モーダル表示';
 
   } catch(err) {
     console.error(err);
+    if (_diag) _diag.error = String((err && err.message) || err);
     showToast('画像生成に失敗しました');
   } finally {
     sheet.classList.remove('is-exporting');
@@ -1266,6 +1253,8 @@ async function downloadCSV() {
 }
 
 function showCSVModal() {
+  document.querySelector('#csvOverlay .modal-title').textContent = 'CSVデータ';
+  document.querySelector('#csvOverlay .modal-desc').textContent = '下のテキストをコピーし、メモアプリなどに貼り付けて .csv として保存してください。';
   document.getElementById('csvPreview').value = _csvText.replace(/^\uFEFF/, '');
   document.getElementById('csvOverlay').classList.add('show');
   document.getElementById('copyBtn').textContent = 'コピー';
@@ -1305,6 +1294,28 @@ function openImportModal() {
 }
 function closeImportModal() { document.getElementById('importOverlay').classList.remove('show'); }
 function overlayClick(e, id) { if (e.target.id === id) document.getElementById(id).classList.remove('show'); }
+
+// ===== 動作情報（バージョン表記の長押しで表示） =====
+function showDiagnostics() {
+  const d = _diag || { stage: 'まだ画像を作っていません' };
+  const lines = [
+    'Wayfarer 動作情報',
+    '画面幅: ' + window.innerWidth + 'px ／ 倍率: ' + window.devicePixelRatio,
+    'ブラウザ: ' + navigator.userAgent,
+    'データ: ' + Object.keys(db).length + 'か月分',
+    '直近の画像出力:',
+    '  段階: ' + (d.stage || '-'),
+    '  幅×高さ: ' + (d.w || '-') + ' × ' + (d.h || '-'),
+    '  画像データ: ' + (d.blobBytes != null ? d.blobBytes + ' バイト' : '-'),
+    '  エラー: ' + (d.error || 'なし')
+  ].join('\n');
+  document.querySelector('#csvOverlay .modal-title').textContent = '動作情報';
+  document.querySelector('#csvOverlay .modal-desc').textContent = 'この画面を写真に撮って送ってください。';
+  _csvText = lines;
+  document.getElementById('csvPreview').value = lines;
+  document.getElementById('copyBtn').textContent = 'コピー';
+  document.getElementById('csvOverlay').classList.add('show');
+}
 
 // ===== TOAST =====
 let _tt;
