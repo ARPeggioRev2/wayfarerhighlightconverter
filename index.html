@@ -3,12 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#111113">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F2F2F7">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('wayfarer_theme')}catch(e){}
+if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.setAttribute('data-theme',t);
+document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#000000':'#F2F2F7';})();
+</script>
 <title>Wayfarer データコンバーター</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -299,10 +302,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   overflow: visible;
   display: flex !important; flex-direction: column;
   border: none !important; border-radius: 0 !important;
-  background: #ffffff !important; color: #1c1c1e;
-  --surface: #ffffff; --surface-2: #f3f2ee;
-  --ink: #1c1c1e; --ink-2: #5c5c61; --ink-3: #8a8a90; --rule: #e6e4df;
-  --t-exploration: #0093D9; --t-wayspot: #FF4500; --t-edit: #00A56A;
+  background: var(--surface) !important; color: var(--ink);
   --cols: 1fr 84px 112px 64px; --row-pad: 20px;
 }
 .sheet.is-exporting .hero { padding: 22px 24px 18px; flex-shrink: 0; }
@@ -315,7 +315,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .sheet.is-exporting .compare-label { display: none !important; }
 .sheet.is-exporting .compare-text-export {
   display: inline-block; padding: 6px 14px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.6); color: #10302c; font-size: 13px; font-weight: 700;
+  background: var(--pill); color: var(--hero-ink); font-size: 13px; font-weight: 700;
 }
 .sheet.is-exporting .compare-text-export:empty { display: none !important; }
 .sheet.is-exporting .sheet-body { flex: 1; display: flex; flex-direction: column; }
@@ -331,9 +331,6 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 .sheet.is-exporting .compare-val { font-size: 14px; }
 .sheet.is-exporting .delta-badge { font-size: 12px; }
 
-.sheet.is-exporting .hero { background: linear-gradient(120deg, #6dcfc3 0%, #a8d9bc 52%, #e7d0a4 100%); color: #10302c; }
-.sheet.is-exporting .agr-pill { background: rgba(255, 255, 255, 0.62); color: #10302c; }
-.sheet.is-exporting .compare-text-export { background: rgba(255, 255, 255, 0.6); color: #10302c; }
 
 /* ===== FOOTER ===== */
 .foot { max-width: 680px; margin: 0 auto; padding: 0 20px 32px; }
@@ -416,6 +413,63 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast-mark { color: var(--orange); }
+/* ===== HIG 調整・ライト/ダーク ===== */
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Meiryo", sans-serif;
+  --bg:#F2F2F7; --surface:#FFFFFF; --surface-2:#F2F2F7; --ink:#1C1C1E; --ink-2:#48484A; --ink-3:#6C6C70; --rule:#E0E0E5;
+  --t-exploration:#0077B8; --t-wayspot:#D93A00; --t-edit:#00824F;
+  --hero-bg:linear-gradient(120deg,#6dcfc3 0%,#a8d9bc 52%,#e7d0a4 100%); --hero-ink:#10302c; --pill:rgba(255,255,255,.65);
+  --contour-rgb: rgb(255,255,255);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --orange:#FF8A2A;
+  --bg:#000000; --surface:#1C1C1E; --surface-2:#2C2C2E; --ink:#FFFFFF; --ink-2:#D1D1D6; --ink-3:#AEAEB2; --rule:#38383A;
+  --t-exploration:#4CC2FF; --t-wayspot:#FF6A3D; --t-edit:#30D98B;
+  --contour-rgb: rgb(0,0,0);
+  --hero-bg:linear-gradient(120deg,#12433d 0%,#1d3a2e 52%,#43361d 100%); --hero-ink:#E8F5F1; --pill:rgba(0,0,0,.4);
+  --danger-bg:#3A1517; --danger-fg:#FF6961;
+}
+.appbar { background: var(--bg); border-bottom: 1px solid var(--rule); height: 60px; }
+.brand { color: var(--ink); font-size: 17px; }
+.btn { height: 44px; font-size: 14px; }
+.btn-icon { width: 44px; height: 44px; }
+.btn-ghost, .btn-ghost:hover { background: var(--surface); color: var(--ink); border: 1px solid var(--rule); }
+.btn-fill, .m-tab.active { background: #eb6e15; border-color: #eb6e15; }
+.nav-arrow { width: 40px; height: 40px; }
+.m-tab { height: 40px; font-size: 14px; }
+.hero { background: var(--hero-bg); color: var(--hero-ink); }
+:root[data-theme="dark"] .hero-month { text-shadow: 0 0 8px rgba(0,0,0,.7); }
+.btn-del { height: 36px; font-size: 13px; background: var(--pill); color: var(--hero-ink); }
+.compare-select-wrap, .agr-pill { height: 36px; background: var(--pill); }
+.compare-select { height: 36px; font-size: 15px; color: var(--hero-ink); }
+.compare-label { color: var(--hero-ink); font-size: 12px; }
+.agr-label { font-size: 12px; } .agr-value { font-size: 15px; }
+:root[data-theme="dark"] .compare-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23E8F5F1' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); }
+.metric-row { min-height: 48px; }
+.metric-label, .metric-row.comparing .metric-label { font-size: 15px; color: var(--ink-2); }
+.metric-row.comparing .metric-label { font-size: 13px; }
+.col-header span { font-size: 11px; }
+.foot p, .modal-desc, .confirm-body { font-size: 13px; }
+.sheet.is-exporting .metric-label { font-size: 16px; }
+.ico-sun { display: none; }
+:root[data-theme="dark"] .ico-sun { display: block; }
+:root[data-theme="dark"] .ico-moon { display: none; }
+@media (max-width: 479px) {
+  .appbar-inner { padding: 0 10px; gap: 6px; }
+  .brand { font-size: 14px; line-height: 1.3; }
+  .brand span { display: block; }
+  .actions { gap: 4px; }
+  .btn { padding: 0 9px; font-size: 13px; }
+  .btn-icon { width: 40px; padding: 0; }
+  .metric-row.comparing .metric-label { font-size: 12px; gap: 5px; }
+  .metric-row.comparing { padding: 0 10px; }
+  .col-header { padding-left: 21px; padding-right: 10px; }
+}
+.compare-val { min-width: 0; white-space: nowrap; }
+@media (max-width: 479px) { .col-header, .metric-row.comparing { grid-template-columns: 1fr 64px 112px 46px; } }
+.sheet.is-exporting .col-header, .sheet.is-exporting .metric-row.comparing { grid-template-columns: 1fr 96px 136px 64px; }
+.sheet.is-exporting .compare-val { font-size: 14px !important; }
 </style>
 </head>
 <body>
@@ -425,6 +479,10 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   <div class="appbar-inner">
     <div class="brand">Wayfarer <span>投稿ハイライト</span></div>
     <div class="actions">
+      <button class="btn btn-ghost btn-icon" onclick="toggleTheme()" title="ライト／ダークを切り替え" aria-label="ライト／ダークを切り替え">
+        <svg class="ico-moon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linejoin="round" d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></svg>
+        <svg class="ico-sun" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg>
+      </button>
       <button class="btn btn-ghost btn-icon" onclick="exportAsJPG()" title="画像として保存" aria-label="画像として保存">
         <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
       </button>
@@ -670,17 +728,37 @@ function contourCanvas(w, h, scale) {
   const s = Math.max(w / CONTOUR_VB.w, h / CONTOUR_VB.h) * scale;
   ctx.translate((c.width - CONTOUR_VB.w * s) / 2, (c.height - CONTOUR_VB.h * s) / 2);
   ctx.scale(s, s);
+  const rgb = isDark() ? '0,0,0' : '255,255,255';
   const fade = ctx.createLinearGradient(0, 0, CONTOUR_VB.w, 0);
-  fade.addColorStop(0, 'rgba(13,59,54,0.3)');
-  fade.addColorStop(0.36, 'rgba(13,59,54,0.05)');
-  fade.addColorStop(0.64, 'rgba(13,59,54,0.05)');
-  fade.addColorStop(1, 'rgba(13,59,54,0.3)');
+  fade.addColorStop(0, `rgba(${rgb},0.6)`);
+  fade.addColorStop(0.36, `rgba(${rgb},0.12)`);
+  fade.addColorStop(0.64, `rgba(${rgb},0.12)`);
+  fade.addColorStop(1, `rgba(${rgb},0.6)`);
   ctx.strokeStyle = fade;
   ctx.lineWidth = 0.75 * scale / s;
   CONTOUR_MINOR.forEach(d => ctx.stroke(new Path2D(d)));
   ctx.lineWidth = 1.4 * scale / s;
   CONTOUR_INDEX.forEach(d => ctx.stroke(new Path2D(d)));
   return c;
+}
+
+const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#000000' : '#F2F2F7';
+}
+function toggleTheme() {
+  const t = isDark() ? 'light' : 'dark';
+  applyTheme(t);
+  try { localStorage.setItem('wayfarer_theme', t); } catch (e) {}
+}
+if (window.matchMedia) {
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  if (mq.addEventListener) mq.addEventListener('change', e => {
+    let saved = null;
+    try { saved = localStorage.getItem('wayfarer_theme'); } catch (err) {}
+    if (!saved) applyTheme(e.matches ? 'dark' : 'light');
+  });
 }
 
 function init() {
@@ -774,7 +852,17 @@ function renderRows(data) {
   root.innerHTML = '';
   const cmp = compareKey ? (db[compareKey] || emptyStats()) : null;
   METRICS.forEach(m => root.appendChild(buildRow(m, data, cmp)));
+  fitNumbers();
 }
+
+function fitNumbers() {
+  document.querySelectorAll('.metric-input, .compare-val').forEach(el => {
+    el.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.clientWidth && el.scrollWidth > el.clientWidth && size > 9) el.style.fontSize = (--size) + 'px';
+  });
+}
+window.addEventListener('resize', () => { if (!document.querySelector('.sheet.is-exporting')) fitNumbers(); });
 
 function buildRow(metric, data, cmp) {
   const val0 = data[metric.id] || 0;
@@ -838,6 +926,7 @@ function buildRow(metric, data, cmp) {
     persist();
     input.value = fmt(val);
     exportTxt.textContent = fmt(val);
+    fitNumbers();
     row.classList.toggle('is-zero', val === 0);
     renderAgreement(db[currentKey]);
     if (badge) updateDelta(badge, val, cmp[metric.id] || 0);
@@ -936,7 +1025,7 @@ async function exportAsJPG() {
 
     const canvas = await html2canvas(sheet, {
       scale: 2.5,
-      backgroundColor: '#ffffff',
+      backgroundColor: isDark() ? '#1C1C1E' : '#ffffff',
       useCORS: true,
       allowTaint: true,
       logging: false,
@@ -944,7 +1033,7 @@ async function exportAsJPG() {
       onclone: doc => {
         // 外部フォントのフェッチを避けるためシステムフォントに切り替え
         const style = doc.createElement('style');
-        style.textContent = '* { font-family: -apple-system, "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif !important; }';
+        style.textContent = '* { font-family: -apple-system, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif !important; }';
         doc.head.appendChild(style);
         // 等高線は画像出力でもcanvasに描いて帯の背面に置く
         try {
@@ -956,6 +1045,7 @@ async function exportAsJPG() {
       }
     });
 
+    sheet.classList.remove('is-exporting');
     _diag.stage = '画像を作成済み'; _diag.w = canvas.width; _diag.h = canvas.height;
     // canvas.toBlob() でfetch不要に（WKWebView対応）
     const imgBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
