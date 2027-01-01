@@ -981,7 +981,10 @@ async function exportAsJPG() {
 
     // 3: モーダルで保存（iOS：長押し / Android：共有ボタン）
     const isAndroid = /Android/i.test(navigator.userAgent);
-    document.getElementById('imgModalDesc').textContent = isAndroid
+    // 共有が使えない環境（Claudeアプリ内など）では共有ボタンを隠し、長押し案内だけにする
+    const canShareHere = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [imgFile] }));
+    document.getElementById('imgShareBtn').style.display = canShareHere ? '' : 'none';
+    document.getElementById('imgModalDesc').textContent = (isAndroid && canShareHere)
       ? '「共有して保存」から写真として保存してください。'
       : '下の画像を長押しして保存してください。';
     document.getElementById('imgPreviewContainer').innerHTML =
